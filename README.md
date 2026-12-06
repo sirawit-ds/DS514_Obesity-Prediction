@@ -71,9 +71,9 @@
 
 ## 6. Data Preprocessing
 
-1. **การทำความสะอาดและแปลงชนิดข้อมูล (L0):** ลบ `NObeyesdad`, คำนวณ `BMI` สร้างคลาสเป้าหมาย `Obesity`, แปลงตัวแปรเชิงลำดับ (`FCVC`, `NCP`, `CH2O`, `FAF`, `TUE`) เป็นจำนวนเต็ม (`int`) และแปลงตัวแปรกลุ่มเป็น `category`
+1. **การทำความสะอาดและแปลงชนิดข้อมูล :** ลบ `NObeyesdad`, คำนวณ `BMI` สร้างคลาสเป้าหมาย `Obesity`, แปลงตัวแปรเชิงลำดับ (`FCVC`, `NCP`, `CH2O`, `FAF`, `TUE`) เป็นจำนวนเต็ม (`int`) และแปลงตัวแปรกลุ่มเป็น `category`
 2. **การเข้ารหัส (Encoding):** แปลง Categorical Features ทั้ง 8 ตัวแปรด้วย `pd.get_dummies(..., drop_first=True)` และแปลง Target เป็น `0`/`1`
-3. **การจัดการ Data Leakage (L11):**
+3. **การจัดการ Data Leakage :**
    * **Target Leakage:** ทดสอบเปรียบเทียบผลพบว่าหากคง `Weight` และ `Height` ไว้ โมเดลจะได้ Accuracy สูงผิดปกติถึง **96.69% – 99.05%** จึงตัดตัวแปรทั้งสองออกเพื่อวัดความสามารถจริงจากการทำนายด้วยพฤติกรรม
    * **Preprocessing Leakage:** แบ่ง Train/Test แบบ Stratified ก่อน และนำ `StandardScaler` ใส่ใน **`Pipeline`** เพื่อให้ Linear Models คำนวณค่าสถิติจากเฉพาะชุด Train เท่านั้น
 
@@ -92,7 +92,7 @@
 
 ## 8. ผลการทดลอง (Results)
 
-### 8.1 ผลการประเมินหลักด้วย Stratified K-Fold Cross-Validation (L12.2 — ชุดข้อมูลสะอาด ไม่มี Leakage)
+### 8.1 ผลการประเมินหลักด้วย Stratified K-Fold Cross-Validation 
 | Model | K-Folds | Accuracy (Mean ± SD) | Precision (Mean ± SD) | Recall (Mean ± SD) | F1-Score (Mean ± SD) | Runtime |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Logistic Regression (Pipeline)** | K = 5 | 78.87% ± 1.71% | 75.59% ± 2.84% | **80.36% ± 2.74%** | **77.84% ± 1.65%** | 0.0882s |
@@ -100,7 +100,7 @@
 | **Logistic Regression (Pipeline)** | K = 10 | 78.68% ± 2.84% | 75.43% ± 3.80% | **80.17% ± 4.21%** | **77.63% ± 2.80%** | 0.1460s |
 | **Decision Tree (`max_depth=5`)** | K = 10 | **79.73% ± 3.16%** | **81.89% ± 4.65%** | 72.37% ± 5.29% | 76.70% ± 3.80% | **0.0725s** |
 
-### 8.2 ผลการทดลองเพิ่มเติม: การปรับจูนพารามิเตอร์ด้วย GridSearchCV (L12.3 — Unseen Test Set 20%)
+### 8.2 ผลการทดลองเพิ่มเติม: การปรับจูนพารามิเตอร์ด้วย GridSearchCV (Unseen Test Set 20%)
 | Model | Best Parameters | CV Best F1 | Test Accuracy | Test Precision | Test Recall | Test F1-Score |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Decision Tree** | `{'max_depth': 15, 'min_samples_leaf': 1}` | **0.8625** | **0.8700** | **0.8500** | **0.8718** | **0.8608** |
@@ -121,8 +121,3 @@
 * **แนวทางพัฒนาต่อยอดทางเทคนิค:** ย้ายขั้นตอน One-Hot Encoding เข้าไปไว้ใน `ColumnTransformer` ภายใน `Pipeline` เพื่อปิด Preprocessing Leakage อย่างสมบูรณ์ และทดลองใช้โมเดลกลุ่ม Ensemble (เช่น Random Forest) เพื่อเพิ่มความเสถียรของต้นไม้ตัดสินใจ
 
 ---
-
-## การแบ่งหน้าที่และความรับผิดชอบภายในกลุ่ม
-* **บุญทิวา ฐิติอริยกุล (69199160408):** รับผิดชอบส่วน L10 (Decision Tree Exploration), L11.1 (Data Splitting & Multi-Seed Stability) และร่วมตรวจสอบ Data Leakage ใน L11.2
-* **ศรันยา เตชะวโร (69199160422):** รับผิดชอบส่วน L0 (EDA), L11.2 (Safe Pipeline & Leakage Audit) และ L12 (Cross-Validation & GridSearchCV)
-* **ศิรวิชญ์ เพชรลาย (69199160423):** รับผิดชอบส่วน L0 (Data Loading, Cleaning, Target Engineering) และ L9 (Unregularized & L2 Logistic Regression)
