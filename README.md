@@ -1,5 +1,5 @@
 # DS514: Obesity Prediction Project (Classification)
-**การทำนายความเสี่ยงการเกิดภาวะโรคอ้วน (Obesity: BMI $\ge 30$) จากพฤติกรรมการบริโภคและการใช้ชีวิต**
+**การทำนายความเสี่ยงการเกิดภาวะโรคอ้วน (Obesity: $\text{BMI} \ge 30$) จากพฤติกรรมการบริโภคและการใช้ชีวิต**
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1rK8W3_gEAutblS5H4shLfOuXUSi1CVqU)
 
@@ -9,12 +9,12 @@
 
 * **รายวิชา:** DS514 (Classification Project)
 * **ชุดข้อมูล:** [UCI Estimation of Obesity Levels Based on Eating Habits and Physical Condition (ID: 544)](https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition) — Palechor & Manotas (2019)
-* **สมาชิกกลุ่ม:**
+* **ผู้จัดทำ:**
   * `69199160408` **บุญทิวา ฐิติอริยกุล**
   * `69199160423` **ศิรวิชญ์ เพชรลาย**
 
 ### บทนำและวัตถุประสงค์ (Introduction & Objectives)
-ภาวะโรคอ้วน (Obesity) เป็นปัจจัยเสี่ยงสำคัญของโรคไม่ติดต่อเรื้อรัง (NCDs) เช่น โรคเบาหวานชนิดที่ 2 โรคหัวใจและหลอดเลือด และความดันโลหิตสูง โครงงานนี้จึงมุ่งพัฒนาและเปรียบเทียบประสิทธิภาพของโมเดล **Machine Learning (Binary Classification)** เพื่อทำนายความเสี่ยงภาวะโรคอ้วน (`Obesity`: $\text{BMI} \ge 30$) จากข้อมูลประวัติครอบครัว พฤติกรรมการบริโภคอาหาร และการใช้ชีวิตประจำวัน **โดยไม่ใช้ข้อมูลน้ำหนัก (`Weight`) และส่วนสูง (`Height`)** ในการคำนวณ เพื่อมุ่งเน้นการคัดกรองกลุ่มเสี่ยงเบื้องต้น (Health Screening) ที่ลดโอกาสคัดกรองตกหล่น (**False Negative**) ให้ต่ำที่สุด
+ภาวะโรคอ้วน (Obesity) เป็นปัจจัยเสี่ยงสำคัญของโรคไม่ติดต่อเรื้อรัง (NCDs) เช่น โรคเบาหวานชนิดที่ 2 โรคหัวใจและหลอดเลือด และความดันโลหิตสูง โครงงานนี้จึงมุ่งพัฒนาและเปรียบเทียบประสิทธิภาพของโมเดล **Machine Learning (Binary Classification)** เพื่อทำนายความเสี่ยงภาวะโรคอ้วน (`Obesity`: $\text{BMI} \ge 30$) จากข้อมูลประวัติครอบครัว พฤติกรรมการบริโภคอาหาร และการใช้ชีวิตประจำวัน **โดยไม่ใช้ข้อมูลน้ำหนัก (`Weight`) และส่วนสูง (`Height`)** ในการคำนวณ เพื่อมุ่งเน้นการคัดกรองกลุ่มเสี่ยงเบื้องต้น (Health Screening) ที่ลดโอกาสคัดกรองตกหล่น (**False Negative**) ให้ต่ำที่สุด และสนับสนุนการวางแผนปรับเปลี่ยนพฤติกรรมสุขภาพได้อย่างตรงจุด
 
 ---
 
@@ -63,16 +63,16 @@
 2. **L9 (L9.1–L9.2) — Logistic Regression & L2 Regularization:** สร้างโมเดล Unregularized `LogisticRegression(penalty=None)` เทียบกับ Baseline Accuracy (`53.86%`), วิเคราะห์ Recall / False Negative Rate และทดลองปรับค่า `C` (`0.01`, `0.1`, `1.0`, `10.0`, `100.0`)
 3. **L10 — Decision Tree Exploration:** เข้ารหัสข้อมูลด้วย One-Hot Encoding, ตรวจสอบกฎการตัดสินใจผ่าน `export_text` และศึกษาแนวโน้ม Accuracy ตามค่า `max_depth` (`1–20`) และ `min_samples_leaf` (`1–21`)
 4. **L11.1 — Data Splitting & Multi-Seed Stability:** แบ่งข้อมูล Train/Test (70/30) กรณีลบเฉพาะ `BMI` เพื่อเปรียบเทียบ Ridge, Lasso (L1) และ Decision Tree พร้อมทดสอบความเสถียรของ Hyperparameters ข้าม 5 Random Seeds (`42`, `100`, `2023`, `777`, `999`)
-5. **L11.2 — Data Leakage Analysis & Audit:** ทดสอบ Scaling Leakage (`StandardScaler`) และ Feature Selection Leakage (`SelectKBest`) ระหว่างวิธี Contaminated กับ Safe `Pipeline` บน Stratified 70/15/15 จากนั้นตรวจสอบและลบ Target Leakage (`Weight`, `Height`, `BMI`) แล้วประเมินซ้ำ
-6. **L12 — Hold-out Split, Cross-Validation & GridSearchCV:** ประเมินโมเดลบนข้อมูลสะอาด (ไม่มี `Weight`, `Height`) ด้วย 2-Way Split (70/30), 3-Way Split (70/15/15), `StratifiedKFold` (`K=5`, `K=10`) และปรับจูน Hyperparameters ด้วย `GridSearchCV` (80/20 Split, 5-Fold Stratified CV, `scoring='f1'`)
+5. **L11.2 — Data Leakage Analysis & Audit:** ทดสอบ Scaling Leakage (`StandardScaler`) และ Feature Selection Leakage (`SelectKBest`) ระหว่างวิธี Contaminated กับ Safe `Pipeline` บน Stratified 70/15/15 จากนั้นตรวจสอบและลบ Target Leakage (`Weight`, `Height`, `BMI`) แล้วประเมินซ้ำพร้อมเทียบ Confusion Matrix
+6. **L12 — Cross-Validation, GridSearchCV & Feature Importance:** ประเมินโมเดลบนข้อมูลสะอาด (ไม่มี `Weight`, `Height`) ด้วย 2-Way Split (70/30), 3-Way Split (70/15/15), `StratifiedKFold` (`K=5`, `K=10`), ปรับจูน Hyperparameters ด้วย `GridSearchCV` (80/20 Split, 5-Fold Stratified CV, `scoring='f1'`) และสกัดปัจจัยเสี่ยงหลัก (**Feature Importance / Coefficients**) จากโมเดลที่จูนแล้ว
 
 ---
 
 ## 4. สรุปผลการทดลอง (Key Experimental Results)
 
-### 4.1 ผลกระทบของการจัดการ Target Leakage (L11.1 vs L11.2)
-* **ก่อนตัด `Weight` และ `Height` (L11.1):** โมเดลให้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** เนื่องจากเกิดภาวะ **Target Leakage** เพราะค่าเป้าหมายคำนวณจาก `Weight` และ `Height` โดยตรง
-* **หลังตัด `Weight` และ `Height` ออก (L11.2):** บนชุดข้อมูล Stratified 70/15/15 โมเดล Decision Tree (`max_depth=14`, `min_samples_leaf=10`) ให้ค่า **Test Accuracy = 84.54%** (Gap ระหว่าง Train–Test = **6.25%**) สะท้อนความสามารถจริงในการทำนายจากปัจจัยด้านพฤติกรรม
+### 4.1 ผลกระทบของการจัดการ Data Leakage (L11.1 vs L11.2)
+* **Target Leakage:** ก่อนตัด `Weight` และ `Height` ออก (L11.1) โมเดลให้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** เนื่องจากตัวแปรเป้าหมายคำนวณจาก `Weight` และ `Height` โดยตรง หลังตัดตัวแปรทั้งสองออก (L11.2) บนชุดข้อมูล Stratified 70/15/15 โมเดล Decision Tree (`max_depth=14`, `min_samples_leaf=10`) ให้ค่า **Test Accuracy = 84.54%** (Gap ระหว่าง Train–Test = **6.25%**) สะท้อนความสามารถจริงในการทำนายจากปัจจัยด้านพฤติกรรม
+* **Scaling & Feature Selection Leakage:** ในชุดข้อมูลนี้ ผลลัพธ์ระหว่างวิธี Contaminated กับ Safe `Pipeline` ออกมาใกล้เคียง/เท่ากัน เนื่องจากฟีเจอร์หลักมีความสัมพันธ์ชัดเจนและการแบ่งข้อมูลแบบ Stratified รักษาการกระจายตัวได้ดี อย่างไรก็ตาม การวาง `StandardScaler` และ `SelectKBest` ไว้ภายใน `Pipeline` เป็นมาตรฐานที่จำเป็นเพื่อป้องกันข้อมูลสถิติจาก Test Set รั่วไหลในสถานการณ์จริง
 
 ### 4.2 ผลการประเมินด้วย Stratified K-Fold Cross-Validation (`K=5` vs `K=10`) — L12 (3)
 *(พารามิเตอร์ตั้งต้น: Logistic Regression `C=1.0` ใน Safe `Pipeline` vs Decision Tree `max_depth=5`, `min_samples_leaf=5`)*
@@ -91,6 +91,19 @@
 | **Logistic Regression (Tuned — Safe Pipeline)** | `{'lr__C': 0.01, 'lr__penalty': 'l2'}` | 77.07% | **91.79%** | 78.68% |
 | **Decision Tree (Tuned)** | `{'max_depth': 12, 'min_samples_leaf': 1}` | **84.63%** | 83.08% | **83.29%** |
 
+### 4.4 ปัจจัยที่มีอิทธิพลต่อความเสี่ยงการเกิดโรคอ้วน (Feature Importance & Risk Drivers) — L12 (5)
+จากการสกัดค่า Standardized Coefficients ของ **Logistic Regression (Tuned)** และ Feature Importance ของ **Decision Tree (Tuned)** บนชุดข้อมูลที่ตัด `Weight`, `Height` และ `BMI` ออกอย่างสมบูรณ์ พบปัจจัยหลักที่สอดคล้องกันดังนี้:
+
+* **ปัจจัยเพิ่มความเสี่ยงสูงสุด (Top Risk Drivers):**
+  * **ประวัติครอบครัวน้ำหนักเกิน (`family_history_with_overweight_yes`):** อิทธิพลอันดับ 1 ในทั้งสองโมเดล (Decision Tree Importance **19.22%**, Logistic Regression Coef **+0.67**)
+  * **อายุ (`Age`):** อิทธิพลอันดับ 2 (Decision Tree Importance **15.56%**, Logistic Regression Coef **+0.35**) สะท้อนความเสี่ยงที่เพิ่มขึ้นตามวัยเมื่ออัตราการเผาผลาญลดลง
+  * **บริโภคอาหารแคลอรีสูงเป็นประจำ (`FAVC_yes`):** มีค่าสัมประสิทธิ์เชิงบวกสูง (**+0.39**)
+  * **รับประทานอาหารว่างระหว่างมื้อบางครั้ง (`CAEC_Sometimes`):** Decision Tree Importance **9.36%** และ Logistic Regression Coef **+0.36**
+* **ปัจจัยช่วยลดความเสี่ยง / เกราะป้องกัน (Protective Factors — สัมประสิทธิ์เชิงลบใน Logistic Regression):**
+  * **การติดตามและควบคุมแคลอรีต่อวัน (`SCC_yes`):** Coef **-0.24**
+  * **ความถี่การออกกำลังกายสม่ำเสมอ (`FAF`):** Coef **-0.16**
+  * **การเดินทางด้วยการเดินเท้า (`MTRANS_Walking`):** Coef **-0.13**
+
 ---
 
 ## 5. ข้อสรุปและการเลือกโมเดล (Final Conclusion & Key Takeaways)
@@ -102,31 +115,24 @@
 ### Key Takeaways
 1. **Most Surprising Result:** การตัดตัวแปร Target Leakage (`Weight`, `Height`, `BMI`) ทำให้ Test Accuracy ลดจากเกือบ `100%` ลงมาสู่ระดับที่ใช้งานได้จริง (`84.54%`) และหลังทำ `GridSearchCV` พบ Trade-off ชัดเจนระหว่าง **Logistic Regression (Tuned)** ที่เด่นด้าน **Test Recall (91.79%)** กับ **Decision Tree (Tuned)** ที่เด่นด้าน **Test F1-Score (83.29%)**
 2. **One Thing Now Done Differently:** เปลี่ยนจากการดูเพียง Accuracy รวม มาพิจารณา **Recall** คู่กับ **F1-Score** และ **Baseline**, ตรวจสอบ `ConvergenceWarning`, วาง Safe `Pipeline` (`StandardScaler` + `max_iter=1000`), ตัด Target Leakage ตั้งแต่ต้น และใช้ `GridSearchCV` ภายใน Stratified K-Fold CV
-3. **Trust in Final Test Score:** ผลช่วง `L11.1` เชื่อถือได้ต่ำเนื่องจากยังมี `Weight` และ `Height` ส่วนผลช่วง `L11.2–L12` เชื่อถือได้ในระดับสูง เพราะตัด Target Leakage ออกและใช้ Safe `Pipeline` แล้ว (ข้อควรระวังที่เหลือคือการทำ `pd.get_dummies` ก่อนแบ่ง Train/Test)
-4. **Next Steps With More Time:** ย้าย One-Hot Encoding เข้าไปใน `ColumnTransformer` ภายใน `Pipeline`, ยกระดับไปใช้ **Nested Cross-Validation**, ปรับ **Decision Threshold** ให้เหมาะกับนโยบายคัดกรอง และทดลองโมเดลกลุ่ม Ensemble (เช่น Random Forest หรือ Gradient Boosting)
+3. **Trust in Final Test Score:** ผลช่วง `L11.1` เชื่อถือได้ต่ำเนื่องจากยังมี `Weight` และ `Height` ส่วนผลช่วง `L11.2–L12` เชื่อถือได้ในระดับสูง เพราะตัด Target Leakage ออกและใช้ Safe `Pipeline` แล้ว
 
 ---
 
-## 6. การแบ่งหน้าที่และความรับผิดชอบภายในกลุ่ม (Team Roles & Contributions)
+## 6. ข้อจำกัดและแนวทางพัฒนาต่อยอด (Limitations & Future Work)
 
-| ขั้นตอน / หัวข้อ | รายละเอียดงานหลัก | ผู้รับผิดชอบ |
-| :--- | :--- | :---: |
-| **L0: Data Loading, Exploration & Cleaning** | โหลดข้อมูล UCI ID 544, ตรวจสอบ Missing, สร้าง Target `Obesity`, แปลงชนิดข้อมูล และสร้างกราฟ EDA | ศิรวิชญ์ |
-| **L9 (L9.1–L9.2): Logistic Regression & L2** | เทรน Unregularized Logistic Regression, วัด Baseline/Recall/FN และจูน L2 Regularization (`C = 0.01–100.0`) | ศิรวิชญ์ |
-| **L10: Decision Tree Exploration** | One-Hot Encoding, ตรวจสอบกฎต้นไม้ด้วย `export_text` และพล็อตแนวโน้ม `max_depth` / `min_samples_leaf` | ศิรวิชญ์ |
-| **L11.1: Data Splitting & Multi-Seed Stability** | แบ่ง Train/Test (70/30), เทียบ Ridge / Lasso / Decision Tree และทดสอบเสถียรภาพข้าม 5 Random Seeds | ศิรวิชญ์ |
-| **L11.2: Data Leakage Analysis & Audit** | แบ่ง Stratified 70/15/15, ทดสอบ Scaling & Feature Selection Leakage, ตัด `Weight`/`Height` และเทียบ Confusion Matrix | บุญทิวา |
-| **L12: Cross-Validation & GridSearchCV** | เทียบ 2-Way/3-Way Split, `StratifiedKFold` (`K=5`, `K=10`) พร้อม Mean ± SD/Runtime และปรับจูนด้วย `GridSearchCV` | บุญทิวา |
-| **Summary & Documentation** | สรุป Final Conclusion, Key Takeaways และตรวจสอบความสมบูรณ์ของรายงาน | ร่วมกัน (บุญทิวา, ศิรวิชญ์) |
-
-* **ศิรวิชญ์ เพชรลาย (`69199160423`) — สัดส่วน 50%:** รับผิดชอบ `L0`, `L9 (L9.1–L9.2)`, `L10`, `L11.1` และร่วมจัดทำส่วนสรุปผล
-* **บุญทิวา ฐิติอริยกุล (`69199160408`) — สัดส่วน 50%:** รับผิดชอบ `L11.2`, `L12` (รวม `GridSearchCV`) และร่วมจัดทำส่วนสรุปผล
+* **ปิด Preprocessing Leakage ให้สมบูรณ์:** ปัจจุบันยังทำ One-Hot Encoding (`pd.get_dummies`) บนข้อมูลทั้งหมดก่อนแบ่ง Train/Test ในอนาคตควรย้ายขั้นตอนการเข้ารหัสตัวแปรไปอยู่ใน `ColumnTransformer` ภายใน `Pipeline`
+* **Nested Cross-Validation:** ยกระดับจาก `GridSearchCV` บน 80/20 Split เดียว ไปใช้ **Nested Cross-Validation** เพื่อลดความแปรปรวนของการเลือกพารามิเตอร์
+* **Decision Threshold Tuning:** ปรับจุดตัดความน่าจะเป็น (Threshold) ให้สอดคล้องกับนโยบายการคัดกรองทางการแพทย์ เพื่อคุมสมดุลระหว่าง Precision และ Recall
+* **Ensemble Models:** ทดลองโมเดลกลุ่ม Ensemble เช่น Random Forest หรือ Gradient Boosting เพื่อยกระดับประสิทธิภาพการทำนายจากข้อมูลพฤติกรรม
 
 ---
 
-## 7. วิธีรันโค้ด (How to Run)
+## 7. เครื่องมือและวิธีรันโค้ด (Tech Stack & How to Run)
 
-สามารถเปิดรันได้ทันทีผ่านปุ่ม **Open In Colab** ด้านบน หรือรันในเครื่องด้วย Python 3 โดยติดตั้งไลบรารีที่จำเป็นดังนี้:
+* **ภาษาและไลบรารีหลัก:** Python 3, `ucimlrepo`, `pandas`, `numpy`, `scikit-learn`, `matplotlib`, `seaborn`
+
+สามารถเปิดรันได้ทันทีผ่านปุ่ม **Open In Colab** ด้านบน หรือรันในเครื่องโดยติดตั้งไลบรารีที่จำเป็นดังนี้:
 
 ```bash
 pip install ucimlrepo pandas numpy scikit-learn matplotlib seaborn
