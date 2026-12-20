@@ -134,20 +134,10 @@
 <a id="7b-evaluation"></a>
 ### (2) การประเมินประสิทธิภาพของโมเดล
 
-**2-way split**
-<img width="1259" height="484" alt="image" src="https://github.com/user-attachments/assets/da12769e-a18f-4e06-b9ba-ea97ac7b4d2d" />
-
-**3-way split**
-<img width="1259" height="484" alt="image" src="https://github.com/user-attachments/assets/12a0b390-6a11-4dc9-b5cd-ccf4d056486d" />
-
 * **การแบ่งชุดข้อมูลและ Cross-Validation:**
   * เปรียบเทียบ Hold-out Split แบบ **2-Way Stratified Split (70/30)** และ **3-Way Stratified Split (70/15/15)**
- 
-<img width="1784" height="716" alt="image" src="https://github.com/user-attachments/assets/e752b88a-f8b1-4530-859d-4c920ba5ae18" />
 
   * ประเมินความเสถียรของโมเดลด้วย **Stratified K-Fold Cross-Validation (`K=5` และ `K=10`)** โดยรายงานค่า **Mean ± SD** และ **Runtime**
-
-<img width="984" height="584" alt="image" src="https://github.com/user-attachments/assets/5119cdbf-2429-44b1-ae86-dc32f317b2a7" />
 
   * ปรับจูน Hyperparameters ด้วย **`GridSearchCV`** (5-Fold Stratified CV, `scoring='f1'`) บนชุดแบ่ง **80/20** เพื่อวัดผลบน Unseen Test Set (20%)
 * **เกณฑ์วัดประสิทธิภาพ (Evaluation Metrics):**
@@ -158,15 +148,15 @@
 <a id="8-results"></a>
 ## 8. ผลการทดลอง (Results)
 
-### 8.1 การทดลองเบื้องต้นและความเสถียรของพารามิเตอร์ (`L9 – L11.1`)
-* **Regularization & Complexity:** ใน `L9.1–L9.2` (ข้อมูลทั้งหมด) การใช้ L2 Regularization ที่ `C=0.01` ลด Accuracy เหลือ `0.9048` (จาก `0.9730` เมื่อ `penalty=None`) ส่วนใน `L10` การเพิ่ม `max_depth` ทำให้โมเดลจำข้อมูลฝึกมากขึ้น ขณะที่การเพิ่ม `min_samples_leaf` ช่วยลดความซับซ้อนของต้นไม้
-* **Ridge vs Lasso & Multi-Seed Stability (`L11.1`):** เมื่อแบ่ง Train/Test (70/30) โดยลบเฉพาะ `BMI` พบว่า **Lasso (`C=1.0`)** ได้ Test Accuracy ~98.90% สูงกว่า **Ridge (`C=1.0`)** (~97.32%) เล็กน้อยและช่วยคัดเลือกฟีเจอร์ในตัว นอกจากนี้ การทดสอบข้าม 5 Random Seeds (`42`, `100`, `2023`, `777`, `999`) พบว่าค่าพารามิเตอร์ที่ดีที่สุดเปลี่ยนไปตามการสุ่มแบ่งข้อมูล จึงจำเป็นต้องใช้ Cross-Validation ในขั้นตอนถัดไป
+### 8.1 การทดลองเบื้องต้นและความเสถียรของพารามิเตอร์
+* **Regularization & Complexity:** ในการทดลองบนชุดข้อมูลทั้งหมด พบว่าการใช้ L2 Regularization ที่ `C=0.01` ลด Accuracy เหลือ `0.9048` (จาก `0.9730` เมื่อไม่ใช้ Regularization หรือ `penalty=None`) ขณะที่ในโมเดล Decision Tree การเพิ่ม `max_depth` ทำให้โมเดลจดจำข้อมูลฝึกมากขึ้น ส่วนการเพิ่ม `min_samples_leaf` ช่วยลดความซับซ้อนของต้นไม้
+* **Ridge vs Lasso & Multi-Seed Stability:** เมื่อแบ่ง Train/Test (70/30) โดยลบออกเฉพาะ `BMI` พบว่า **Lasso (`C=1.0`)** ได้ Test Accuracy ~98.90% สูงกว่า **Ridge (`C=1.0`)** (~97.32%) เล็กน้อยและช่วยคัดเลือกฟีเจอร์ในตัว นอกจากนี้ การทดสอบข้าม 5 Random Seeds (`42`, `100`, `2023`, `777`, `999`) พบว่าค่าพารามิเตอร์ที่ดีที่สุดเปลี่ยนแปลงไปตามการสุ่มแบ่งข้อมูล จึงจำเป็นต้องใช้ Cross-Validation ในขั้นตอนถัดไป
 
-### 8.2 การตรวจสอบและแก้ไข Data Leakage (`L11.2`)
-* **Target Leakage:** ก่อนตัด `Weight` และ `Height` ออก (`L11.1`) โมเดลให้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** หลังตัดตัวแปรทั้งสองออก (`L11.2`) บน Stratified 70/15/15 โมเดล Decision Tree (`max_depth=14`, `min_samples_leaf=10`) ให้ **Test Accuracy = 84.54%** (Gap ระหว่าง Train–Test = **6.25%**) ซึ่งสูงกว่า Baseline (`53.86%`) อย่างชัดเจนและสะท้อนความสามารถจริงจากข้อมูลพฤติกรรม
-* **Scaling & Feature Selection Leakage:** ในชุดข้อมูลนี้ผลลัพธ์ระหว่างวิธี Contaminated กับ Safe `Pipeline` ออกมาเท่ากันทุกทศนิยม เนื่องจากฟีเจอร์หลักมีนัยสำคัญสูงและการทำ Stratified Split รักษาการกระจายตัวได้ดี อย่างไรก็ตาม การใช้ Safe `Pipeline` เป็นแนวทางที่ถูกต้องที่สุดเพื่อป้องกันข้อมูลรั่วไหลในสถานการณ์จริง
+### 8.2 การตรวจสอบและแก้ไข Data Leakage
+* **Target Leakage:** ก่อนตัด `Weight` และ `Height` ออก โมเดลให้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** แต่หลังจากตัดตัวแปรทั้งสองออกและประเมินบน Stratified 70/15/15 โมเดล Decision Tree (`max_depth=14`, `min_samples_leaf=10`) ให้ **Test Accuracy = 84.54%** (Gap ระหว่าง Train–Test = **6.25%**) ซึ่งสูงกว่า Baseline (`53.86%`) อย่างชัดเจนและสะท้อนความสามารถจริงในการทำนายจากข้อมูลพฤติกรรม
+* **Scaling & Feature Selection Leakage:** ในชุดข้อมูลนี้ผลลัพธ์ระหว่างวิธี Contaminated กับ Safe `Pipeline` ออกมาเท่ากันทุกทศนิยม เนื่องจากฟีเจอร์หลักมีนัยสำคัญสูงและการทำ Stratified Split ช่วยรักษาการกระจายตัวได้ดี อย่างไรก็ตาม การใช้ Safe `Pipeline` เป็นแนวทางที่ถูกต้องที่สุดเพื่อป้องกันข้อมูลรั่วไหลในสถานการณ์จริง
 
-### 8.3 ผล Stratified K-Fold Cross-Validation (`K=5` vs `K=10`) — `L12 (3)`
+### 8.3 ผล Stratified K-Fold Cross-Validation (`K=5` vs `K=10`)
 *(พารามิเตอร์ตั้งต้น: Logistic Regression `C=1.0` ใน Safe `Pipeline` vs Decision Tree `max_depth=5`, `min_samples_leaf=5`)*
 
 | Model | K-Folds | Accuracy (Mean ± SD) | Precision (Mean ± SD) | Recall (Mean ± SD) | F1-Score (Mean ± SD) | Runtime |
@@ -176,14 +166,14 @@
 | **Logistic Regression** | K = 10 | 78.68% ± 2.84% | 75.43% ± 3.80% | **80.17% ± 4.21%** | **77.63% ± 2.80%** | 0.1460s |
 | **Decision Tree** | K = 10 | **79.73% ± 3.16%** | **81.89% ± 4.65%** | 72.37% ± 5.29% | 76.70% ± 3.80% | **0.0725s** |
 
-### 8.4 ผลการปรับจูน Hyperparameters ด้วย `GridSearchCV` (80/20 Split, No Leakage) — `L12 (4)`
+### 8.4 ผลการปรับจูน Hyperparameters ด้วย `GridSearchCV` (80/20 Split, No Leakage)
 
 | Model | Best Parameters | Test Accuracy | Test Recall | Test F1-Score |
 | :--- | :--- | :---: | :---: | :---: |
 | **Logistic Regression (Tuned — Safe Pipeline)** | `{'lr__C': 0.01, 'lr__penalty': 'l2'}` | 77.07% | **91.79%** | 78.68% |
 | **Decision Tree (Tuned)** | `{'max_depth': 12, 'min_samples_leaf': 1}` | **84.63%** | 83.08% | **83.29%** |
 
-### 8.5 ปัจจัยที่มีอิทธิพลต่อความเสี่ยงการเกิดโรคอ้วน (Feature Importance) — `L12 (5)`
+### 8.5 ปัจจัยที่มีอิทธิพลต่อความเสี่ยงการเกิดโรคอ้วน (Feature Importance)
 * **ปัจจัยเพิ่มความเสี่ยงสูงสุด (Top Risk Drivers):**
   * **ประวัติครอบครัวน้ำหนักเกิน (`family_history_with_overweight_yes`):** อิทธิพลอันดับ 1 ในทั้งสองโมเดล (Decision Tree Importance **19.22%**, Logistic Regression Coef **+0.67**)
   * **อายุ (`Age`):** อิทธิพลอันดับ 2 (Decision Tree Importance **15.56%**, Logistic Regression Coef **+0.35**)
