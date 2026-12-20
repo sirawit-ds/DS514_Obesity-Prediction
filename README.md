@@ -9,7 +9,7 @@
 
 ---
 
-## 📑 สารบัญ (Table of Contents)
+## สารบัญ (Table of Contents)
 
 1. [บทนำ (Introduction)](#1-introduction)
 2. [วัตถุประสงค์ (Objectives)](#2-objectives)
@@ -18,8 +18,8 @@
 5. [การวิเคราะห์ข้อมูลเชิงสำรวจ (EDA)](#5-eda)
 6. [Data Preprocessing](#6-data-preprocessing)
 7. [การพัฒนาโมเดล (Model Development)](#7-model-development)
-   * [a. โมเดลที่ใช้ในการศึกษา](#7a-models)
-   * [b. การประเมินประสิทธิภาพของโมเดล](#7b-evaluation)
+   * [7.1 โมเดลที่ใช้ในการศึกษา](#7a-models)
+   * [7.2 การประเมินประสิทธิภาพของโมเดล](#7b-evaluation)
 8. [ผลการทดลอง (Results)](#8-results)
 9. [สรุปผลการวิเคราะห์และข้อเสนอแนะ (Conclusion & Recommendations)](#9-conclusion)
 
