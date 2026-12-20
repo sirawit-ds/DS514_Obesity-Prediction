@@ -133,9 +133,18 @@
 
 <a id="7b-evaluation"></a>
 ### (2) การประเมินประสิทธิภาพของโมเดล
+
+<img width="1259" height="484" alt="image" src="https://github.com/user-attachments/assets/da12769e-a18f-4e06-b9ba-ea97ac7b4d2d" />
+
 * **การแบ่งชุดข้อมูลและ Cross-Validation:**
   * เปรียบเทียบ Hold-out Split แบบ **2-Way Stratified Split (70/30)** และ **3-Way Stratified Split (70/15/15)**
+ 
+<img width="1784" height="716" alt="image" src="https://github.com/user-attachments/assets/e752b88a-f8b1-4530-859d-4c920ba5ae18" />
+
   * ประเมินความเสถียรของโมเดลด้วย **Stratified K-Fold Cross-Validation (`K=5` และ `K=10`)** โดยรายงานค่า **Mean ± SD** และ **Runtime**
+
+<img width="984" height="584" alt="image" src="https://github.com/user-attachments/assets/5119cdbf-2429-44b1-ae86-dc32f317b2a7" />
+
   * ปรับจูน Hyperparameters ด้วย **`GridSearchCV`** (5-Fold Stratified CV, `scoring='f1'`) บนชุดแบ่ง **80/20** เพื่อวัดผลบน Unseen Test Set (20%)
 * **เกณฑ์วัดประสิทธิภาพ (Evaluation Metrics):**
   * พิจารณา **Recall** ของกลุ่มภาวะโรคอ้วน (`Yes`) เป็นหลักควบคู่กับ **F1-Score**, **Precision**, **Accuracy**, **Confusion Matrix** และ **False Negative Rate** เทียบกับ Baseline (`53.86%`)
