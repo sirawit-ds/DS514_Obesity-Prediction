@@ -154,6 +154,8 @@
 * **3-Way Stratified Split (Train 70% / Validation 15% / Test 15%):** แบ่งชุด Validation แยกออกมาต่างหากและเพิ่มการคุม Overfitting ของ Decision Tree (`max_depth=5`, `min_samples_leaf=5`) เพื่อประเมินผลบน Test Set (15%) ที่ไม่เคยถูกนำไปใช้ปรับแต่งมาก่อน
 * **ข้อสังเกต:** เนื่องจากการประเมินแบบ Hold-out Split วัดผลเพียงการสุ่มแบ่งครั้งเดียว จึงนำไปสู่การประเมินความเสถียรด้วย **Stratified K-Fold Cross-Validation** ในขั้นตอนถัดไป
 
+<img width="1784" height="716" alt="image" src="https://github.com/user-attachments/assets/8c1606c0-0069-4d03-8e5f-a2a1146bc3bc" />
+
 ### 8.4 ผล Stratified K-Fold Cross-Validation (`K=5` vs `K=10`)
 *(พารามิเตอร์ตั้งต้น: Logistic Regression `C=1.0` ใน Safe `Pipeline` vs Decision Tree `max_depth=5`, `min_samples_leaf=5`)*
 
@@ -163,6 +165,8 @@
 | **Decision Tree** | K = 5 | **79.68% $\pm$ 2.18%** | **81.94% $\pm$ 3.31%** | 72.18% $\pm$ 4.91% | 76.62% $\pm$ 2.86% | **0.0448s** |
 | **Logistic Regression** | K = 10 | 78.68% $\pm$ 2.84% | 75.43% $\pm$ 3.80% | **80.17% $\pm$ 4.21%** | **77.63% $\pm$ 2.80%** | 0.1460s |
 | **Decision Tree** | K = 10 | **79.73% $\pm$ 3.16%** | **81.89% $\pm$ 4.65%** | 72.37% $\pm$ 5.29% | 76.70% $\pm$ 3.80% | **0.0725s** |
+
+<img width="984" height="584" alt="image" src="https://github.com/user-attachments/assets/29bd3439-8a83-40e7-84a8-ce920e2facb0" />
 
 ### 8.5 ผลการปรับจูน Hyperparameters ด้วย `GridSearchCV` (80/20 Split, No Leakage)
 
