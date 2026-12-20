@@ -134,7 +134,11 @@
 <a id="7b-evaluation"></a>
 ### (2) การประเมินประสิทธิภาพของโมเดล
 
+**2-way split**
 <img width="1259" height="484" alt="image" src="https://github.com/user-attachments/assets/da12769e-a18f-4e06-b9ba-ea97ac7b4d2d" />
+
+**3-way split**
+<img width="1259" height="484" alt="image" src="https://github.com/user-attachments/assets/12a0b390-6a11-4dc9-b5cd-ccf4d056486d" />
 
 * **การแบ่งชุดข้อมูลและ Cross-Validation:**
   * เปรียบเทียบ Hold-out Split แบบ **2-Way Stratified Split (70/30)** และ **3-Way Stratified Split (70/15/15)**
