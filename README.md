@@ -18,7 +18,16 @@
 
 ---
 
-## 2. รายละเอียดชุดข้อมูล (Data Dictionary)
+## 2. คำถามวิจัยและสมมติฐาน (Research Questions & Hypotheses)
+
+1. **H1:** ข้อมูลพฤติกรรมและประวัติครอบครัว (โดยไม่ใช้ `Weight` และ `Height`) สามารถทำนายภาวะโรคอ้วนได้ดีกว่าเกณฑ์พื้นฐาน (Baseline 53.86%) หรือไม่?
+2. **H2:** ปัจจัยด้านพฤติกรรมใดที่เพิ่มความเสี่ยงภาวะโรคอ้วนมากที่สุด และปัจจัยใดที่ช่วยลดความเสี่ยง?
+3. **H3:** การคงตัวแปร `Weight` และ `Height` ไว้ในโมเดลส่งผลให้เกิด **Target Leakage** จนความแม่นยำสูงเกินจริงมากน้อยเพียงใด?
+4. **H4:** ระหว่าง **Logistic Regression** และ **Decision Tree** โมเดลใดเหมาะกับงานคัดกรองกลุ่มเสี่ยงเบื้องต้น (เน้น Recall สูงเพื่อลด False Negative) มากกว่ากัน?
+
+---
+
+## 3. รายละเอียดชุดข้อมูล (Data Dictionary)
 
 * **ขนาดข้อมูล:** 2,111 แถว × 17 คอลัมน์ต้นฉบับ (16 Features + 1 Target) ไม่มีค่าสูญหาย (`Missing Values = 0`)
 * **เป้าหมาย (Target):** แปลงจาก 7 ระดับ (`NObeyesdad`) เป็น **Binary Classification (`Obesity`)** โดยคำนวณจาก $\text{BMI} = \frac{\text{Weight}}{\text{Height}^2}$:
@@ -57,7 +66,7 @@
 
 ---
 
-## 3. ขั้นตอนการดำเนินงาน (Methodology & Workflow)
+## 4. ขั้นตอนการดำเนินงาน (Methodology & Workflow)
 
 1. **L0 — Data Loading, Exploration & Cleaning:** โหลดข้อมูลจาก `ucimlrepo` (ID: 544), ตรวจสอบค่าสูญหาย, สร้าง Target `Obesity`, แปลงชนิดข้อมูล (`category`, `int`) และวิเคราะห์การกระจายตัวด้วย Countplot และ 100% Stacked Bar Chart
 2. **L9 (L9.1–L9.2) — Logistic Regression & L2 Regularization:** สร้างโมเดล Unregularized `LogisticRegression(penalty=None)` เทียบกับ Baseline Accuracy (`53.86%`), วิเคราะห์ Recall / False Negative Rate และทดลองปรับค่า `C` (`0.01`, `0.1`, `1.0`, `10.0`, `100.0`)
@@ -68,13 +77,13 @@
 
 ---
 
-## 4. สรุปผลการทดลอง (Key Experimental Results)
+## 5. สรุปผลการทดลอง (Key Experimental Results)
 
-### 4.1 ผลกระทบของการจัดการ Data Leakage (L11.1 vs L11.2)
-* **Target Leakage:** ก่อนตัด `Weight` และ `Height` ออก (L11.1) โมเดลให้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** เนื่องจากตัวแปรเป้าหมายคำนวณจาก `Weight` และ `Height` โดยตรง หลังตัดตัวแปรทั้งสองออก (L11.2) บนชุดข้อมูล Stratified 70/15/15 โมเดล Decision Tree (`max_depth=14`, `min_samples_leaf=10`) ให้ค่า **Test Accuracy = 84.54%** (Gap ระหว่าง Train–Test = **6.25%**) สะท้อนความสามารถจริงในการทำนายจากปัจจัยด้านพฤติกรรม
+### 5.1 ผลกระทบของการจัดการ Data Leakage (L11.1 vs L11.2) — *สอดคล้องกับ H1 และ H3*
+* **Target Leakage:** ก่อนตัด `Weight` และ `Height` ออก (L11.1) โมเดลให้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** เนื่องจากตัวแปรเป้าหมายคำนวณจาก `Weight` และ `Height` โดยตรง หลังตัดตัวแปรทั้งสองออก (L11.2) บนชุดข้อมูล Stratified 70/15/15 โมเดล Decision Tree (`max_depth=14`, `min_samples_leaf=10`) ให้ค่า **Test Accuracy = 84.54%** (Gap ระหว่าง Train–Test = **6.25%**) ซึ่งสูงกว่า Baseline (`53.86%`) อย่างชัดเจนและสะท้อนความสามารถจริงในการทำนายจากปัจจัยด้านพฤติกรรม
 * **Scaling & Feature Selection Leakage:** ในชุดข้อมูลนี้ ผลลัพธ์ระหว่างวิธี Contaminated กับ Safe `Pipeline` ออกมาใกล้เคียง/เท่ากัน เนื่องจากฟีเจอร์หลักมีความสัมพันธ์ชัดเจนและการแบ่งข้อมูลแบบ Stratified รักษาการกระจายตัวได้ดี อย่างไรก็ตาม การวาง `StandardScaler` และ `SelectKBest` ไว้ภายใน `Pipeline` เป็นมาตรฐานที่จำเป็นเพื่อป้องกันข้อมูลสถิติจาก Test Set รั่วไหลในสถานการณ์จริง
 
-### 4.2 ผลการประเมินด้วย Stratified K-Fold Cross-Validation (`K=5` vs `K=10`) — L12 (3)
+### 5.2 ผลการประเมินด้วย Stratified K-Fold Cross-Validation (`K=5` vs `K=10`) — L12 (3)
 *(พารามิเตอร์ตั้งต้น: Logistic Regression `C=1.0` ใน Safe `Pipeline` vs Decision Tree `max_depth=5`, `min_samples_leaf=5`)*
 
 | Model | K-Folds | Accuracy (Mean ± SD) | Precision (Mean ± SD) | Recall (Mean ± SD) | F1-Score (Mean ± SD) | Runtime |
@@ -84,14 +93,14 @@
 | **Logistic Regression** | K = 10 | 78.68% ± 2.84% | 75.43% ± 3.80% | **80.17% ± 4.21%** | **77.63% ± 2.80%** | 0.1460s |
 | **Decision Tree** | K = 10 | **79.73% ± 3.16%** | **81.89% ± 4.65%** | 72.37% ± 5.29% | 76.70% ± 3.80% | **0.0725s** |
 
-### 4.3 ผลการปรับจูน Hyperparameters ด้วย GridSearchCV (80/20 Split, 5-Fold Stratified CV, `scoring='f1'`) — L12 (4)
+### 5.3 ผลการปรับจูน Hyperparameters ด้วย GridSearchCV (80/20 Split, 5-Fold Stratified CV, `scoring='f1'`) — L12 (4) *สอดคล้องกับ H4*
 
 | Model | Best Parameters | Test Accuracy | Test Recall | Test F1-Score |
 | :--- | :--- | :---: | :---: | :---: |
 | **Logistic Regression (Tuned — Safe Pipeline)** | `{'lr__C': 0.01, 'lr__penalty': 'l2'}` | 77.07% | **91.79%** | 78.68% |
 | **Decision Tree (Tuned)** | `{'max_depth': 12, 'min_samples_leaf': 1}` | **84.63%** | 83.08% | **83.29%** |
 
-### 4.4 ปัจจัยที่มีอิทธิพลต่อความเสี่ยงการเกิดโรคอ้วน (Feature Importance & Risk Drivers) — L12 (5)
+### 5.4 ปัจจัยที่มีอิทธิพลต่อความเสี่ยงการเกิดโรคอ้วน (Feature Importance & Risk Drivers) — L12 (5) *สอดคล้องกับ H2*
 จากการสกัดค่า Standardized Coefficients ของ **Logistic Regression (Tuned)** และ Feature Importance ของ **Decision Tree (Tuned)** บนชุดข้อมูลที่ตัด `Weight`, `Height` และ `BMI` ออกอย่างสมบูรณ์ พบปัจจัยหลักที่สอดคล้องกันดังนี้:
 
 * **ปัจจัยเพิ่มความเสี่ยงสูงสุด (Top Risk Drivers):**
@@ -106,7 +115,7 @@
 
 ---
 
-## 5. ข้อสรุปและการเลือกโมเดล (Final Conclusion & Key Takeaways)
+## 6. ข้อสรุปและการเลือกโมเดล (Final Conclusion & Key Takeaways)
 
 ### ข้อสรุปในการเลือกโมเดล
 * **งานคัดกรองกลุ่มเสี่ยงด่านแรก (Health Screening):** เลือก **Logistic Regression (Safe Pipeline)** เป็นโมเดลหลัก เนื่องจากให้ **Recall สูงกว่าทั้งก่อนจูน** (`80.17% ± 4.21%` ที่ `K=10` พร้อม SD ต่ำกว่าทุกเกณฑ์) **และหลังจูนด้วย GridSearchCV** (Test Recall พุ่งสูงถึง **91.79%**) ช่วยลดโอกาสคัดกรองผู้มีภาวะโรคอ้วนตกหล่น (**False Negative**) ได้ดีที่สุด
@@ -119,7 +128,7 @@
 
 ---
 
-## 6. ข้อจำกัดและแนวทางพัฒนาต่อยอด (Limitations & Future Work)
+## 7. ข้อจำกัดและแนวทางพัฒนาต่อยอด (Limitations & Future Work)
 
 * **ปิด Preprocessing Leakage ให้สมบูรณ์:** ปัจจุบันยังทำ One-Hot Encoding (`pd.get_dummies`) บนข้อมูลทั้งหมดก่อนแบ่ง Train/Test ในอนาคตควรย้ายขั้นตอนการเข้ารหัสตัวแปรไปอยู่ใน `ColumnTransformer` ภายใน `Pipeline`
 * **Nested Cross-Validation:** ยกระดับจาก `GridSearchCV` บน 80/20 Split เดียว ไปใช้ **Nested Cross-Validation** เพื่อลดความแปรปรวนของการเลือกพารามิเตอร์
@@ -128,7 +137,7 @@
 
 ---
 
-## 7. เครื่องมือและวิธีรันโค้ด (Tech Stack & How to Run)
+## 8. เครื่องมือและวิธีรันโค้ด (Tech Stack & How to Run)
 
 * **ภาษาและไลบรารีหลัก:** Python 3, `ucimlrepo`, `pandas`, `numpy`, `scikit-learn`, `matplotlib`, `seaborn`
 
