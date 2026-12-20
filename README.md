@@ -1,7 +1,7 @@
 # DS514/DS515 Final Project: การสร้างแบบจำลองทำนายภาวะโรคอ้วนจากประวัติครอบครัว พฤติกรรมการบริโภค และการใช้ชีวิต
 
 * **รายวิชา:** DS514 / DS515 (Machine Learning & Linear Models)
-* **ไฟล์โค้ดหลัก:** `(Project) DS514 - Obesity Prediction.ipynb` **
+* **ไฟล์โค้ดหลัก:** `(Project) DS514 - Obesity Prediction.ipynb`
 * **สมาชิกกลุ่ม:**
   1. บุญทิวา ฐิติอริยกุล (69199160408)
   2. ศรันยา เตชะวโร (69199160422)
@@ -70,7 +70,7 @@
 * **การเข้ารหัส (Encoding):** แปลง Categorical Features ทั้ง 8 ตัวแปรด้วย `pd.get_dummies(..., drop_first=True)` และแปลง Target เป็น `0`/`1`
 * **การจัดการ Data Leakage:**
   * **Target Leakage:** ทดสอบเปรียบเทียบผลพบว่าหากคง `Weight` และ `Height` ไว้ โมเดลจะได้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** เนื่องจากตัวแปรเป้าหมายถูกนิยามจากสูตร BMI โดยตรง จึงตัดตัวแปรทั้งสองออกในขั้นตอน L11.2–L12 เพื่อวัดความสามารถจริงจากการทำนายด้วยพฤติกรรม
-  * **Preprocessing Leakage:** แบ่ง Train/Test แบบ Stratified ก่อน และนำ `StandardScaler` ใส่ใน Safe `Pipeline` เพื่อให้ Linear Models คำนวณค่าสถิติจากเฉพาะชุด Train เท่านั้น *(ข้อจำกัดที่รับรู้: การทำ `pd.get_dummies` ยังดำเนินการบนข้อมูลทั้งหมดก่อนแบ่ง Train/Test ซึ่งวางแผนย้ายเข้า `ColumnTransformer` ภายใน `Pipeline` ในการพัฒนาต่อยอด)*
+  * **Preprocessing Leakage:** แบ่ง Train/Test แบบ Stratified ก่อน และนำ `StandardScaler` ใส่ใน Safe `Pipeline` เพื่อให้ Linear Models คำนวณค่าสถิติจากเฉพาะชุด Train เท่านั้น
 
 ---
 
