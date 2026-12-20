@@ -97,8 +97,13 @@
 ## 5. การวิเคราะห์ข้อมูลเชิงสำรวจ (EDA)
 
 จากการสำรวจชุดข้อมูลเบื้องต้นพบข้อสังเกตสำคัญดังนี้:
-* **ความสมบูรณ์ของข้อมูล:** ข้อมูลทั้ง 2,111 แถว ไม่มีค่าสูญหาย (`Missing Values = 0`) ในทุกคอลัมน์
+
+<img width="784" height="584" alt="image" src="https://github.com/user-attachments/assets/73489541-7cc4-488b-b382-0df9ef8edffb" />
+
 * **การกระจายตัวของตัวแปรเป้าหมาย (`Obesity`):** มีความสมดุลใกล้เคียงกัน (Balanced Dataset) โดยกลุ่มไม่เป็นโรคอ้วน (`No`: $\text{BMI} < 30$) มี **1,137 ราย (53.86%)** และกลุ่มภาวะโรคอ้วน (`Yes`: $\text{BMI} \ge 30$) มี **974 ราย (46.14%)** ส่งผลให้เกณฑ์พื้นฐาน (**Baseline Accuracy**) อยู่ที่ **53.86%**
+
+<img width="1384" height="919" alt="image" src="https://github.com/user-attachments/assets/fe11941b-82c9-4ace-a3ec-7175a3d6813c" />
+
 * **ความสัมพันธ์ระหว่างปัจจัยพฤติกรรมกับภาวะโรคอ้วน (100% Stacked Bar Chart):** จากการวิเคราะห์สัดส่วนของตัวแปรกลุ่มหลัก ได้แก่ `family_history_with_overweight`, `FAVC`, `CAEC` และ `MTRANS` พบว่าผู้ที่มีประวัติคนในครอบครัวน้ำหนักเกินและผู้ที่บริโภคอาหารแคลอรีสูงเป็นประจำ มีสัดส่วนการเกิดภาวะโรคอ้วนสูงกว่ากลุ่มอื่นอย่างชัดเจน
 
 ---
@@ -119,7 +124,7 @@
 ## 7. การพัฒนาโมเดล (Model Development)
 
 <a id="7a-models"></a>
-### a. โมเดลที่ใช้ในการศึกษา
+### 7.1 โมเดลที่ใช้ในการศึกษา
 โครงงานนี้ศึกษาและเปรียบเทียบโมเดล 2 กลุ่มหลัก ได้แก่:
 1. **Linear Models:**
    * **Logistic Regression:** ทดลองทั้งแบบไม่ปรับโทษ (`penalty=None`), **L2 Regularization** (ปรับค่า `C` ตั้งแต่ `0.01` ถึง `100.0`) และ **L1 Regularization / Lasso** (`solver='liblinear'`) พร้อมวางไว้ใน **Safe `Pipeline`** ร่วมกับ `StandardScaler` และกำหนด `max_iter=1000`
@@ -128,7 +133,7 @@
    * **Decision Tree Classifier (`criterion='gini'`):** ศึกษาโครงสร้างกฎการตัดสินใจผ่าน `export_text` และควบคุมปัญหา Overfitting ด้วยการปรับค่า `max_depth` และ `min_samples_leaf`
 
 <a id="7b-evaluation"></a>
-### b. การประเมินประสิทธิภาพของโมเดล
+### 7.2 การประเมินประสิทธิภาพของโมเดล
 * **การแบ่งชุดข้อมูลและ Cross-Validation:**
   * เปรียบเทียบ Hold-out Split แบบ **2-Way Stratified Split (70/30)** และ **3-Way Stratified Split (70/15/15)**
   * ประเมินความเสถียรของโมเดลด้วย **Stratified K-Fold Cross-Validation (`K=5` และ `K=10`)** โดยรายงานค่า **Mean $\pm$ SD** และ **Runtime**
