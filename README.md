@@ -1,129 +1,133 @@
-# DS514/DS515 Final Project: การสร้างแบบจำลองทำนายภาวะโรคอ้วนจากประวัติครอบครัว พฤติกรรมการบริโภค และการใช้ชีวิต
+# DS514: Obesity Prediction Project (Classification)
+**การทำนายความเสี่ยงการเกิดภาวะโรคอ้วน (Obesity: BMI $\ge 30$) จากพฤติกรรมการบริโภคและการใช้ชีวิต**
 
-* **รายวิชา:** DS514 / DS515 (Machine Learning & Linear Models)
-* **ไฟล์โค้ดหลัก:** `(Project) DS514 - Obesity Prediction.ipynb`
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1rK8W3_gEAutblS5H4shLfOuXUSi1CVqU)
+
+---
+
+## 1. ภาพรวมโครงงาน (Project Overview)
+
+* **รายวิชา:** DS514 (Classification Project)
+* **ชุดข้อมูล:** [UCI Estimation of Obesity Levels Based on Eating Habits and Physical Condition (ID: 544)](https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition) — Palechor & Manotas (2019)
 * **สมาชิกกลุ่ม:**
-  (1) บุญทิวา ฐิติอริยกุล (69199160408)
-  (2) ศรันยา เตชะวโร (69199160422)
-  (3) ศิรวิชญ์ เพชรลาย (69199160423)
+  * `69199160408` **บุญทิวา ฐิติอริยกุล**
+  * `69199160423` **ศิรวิชญ์ เพชรลาย**
+
+### บทนำและวัตถุประสงค์ (Introduction & Objectives)
+ภาวะโรคอ้วน (Obesity) เป็นปัจจัยเสี่ยงสำคัญของโรคไม่ติดต่อเรื้อรัง (NCDs) เช่น โรคเบาหวานชนิดที่ 2 โรคหัวใจและหลอดเลือด และความดันโลหิตสูง โครงงานนี้จึงมุ่งพัฒนาและเปรียบเทียบประสิทธิภาพของโมเดล **Machine Learning (Binary Classification)** เพื่อทำนายความเสี่ยงภาวะโรคอ้วน (`Obesity`: $\text{BMI} \ge 30$) จากข้อมูลประวัติครอบครัว พฤติกรรมการบริโภคอาหาร และการใช้ชีวิตประจำวัน **โดยไม่ใช้ข้อมูลน้ำหนัก (`Weight`) และส่วนสูง (`Height`)** ในการคำนวณ เพื่อมุ่งเน้นการคัดกรองกลุ่มเสี่ยงเบื้องต้น (Health Screening) ที่ลดโอกาสคัดกรองตกหล่น (**False Negative**) ให้ต่ำที่สุด
 
 ---
 
-## 1. บทนำ (Introduction)
-ภาวะโรคอ้วน (Obesity) เป็นปัจจัยเสี่ยงสำคัญของโรคไม่ติดต่อเรื้อรัง (NCDs) เช่น โรคเบาหวานชนิดที่ 2 โรคหัวใจและหลอดเลือด และความดันโลหิตสูง จากการศึกษาปัจจัยเสี่ยงเชิงลึกพบว่า ประวัติคนในครอบครัวน้ำหนักเกิน การบริโภคอาหารแคลอรีสูง ช่วงวัย และระดับการออกกำลังกาย มีความสัมพันธ์กับภาวะโรคอ้วนอย่างมีนัยสำคัญทางสถิติ
+## 2. รายละเอียดชุดข้อมูล (Data Dictionary)
 
-โครงงานนี้จึงมุ่งพัฒนา **แบบจำลองการเรียนรู้แบบ Classification Models** เพื่อทำนายความเสี่ยงภาวะโรคอ้วนจากพฤติกรรมและประวัติครอบครัว โดย **ไม่พึ่งพาตัวแปรน้ำหนักและส่วนสูงโดยตรง** สำหรับใช้คัดกรองกลุ่มเสี่ยงเบื้องต้นและวางแผนปรับเปลี่ยนพฤติกรรมสุขภาพได้อย่างตรงจุด
+* **ขนาดข้อมูล:** 2,111 แถว × 17 คอลัมน์ต้นฉบับ (16 Features + 1 Target) ไม่มีค่าสูญหาย (`Missing Values = 0`)
+* **เป้าหมาย (Target):** แปลงจาก 7 ระดับ (`NObeyesdad`) เป็น **Binary Classification (`Obesity`)** โดยคำนวณจาก $\text{BMI} = \frac{\text{Weight}}{\text{Height}^2}$:
+  * `0` (`No`: $\text{BMI} < 30$): **1,137 ราย (53.86%)**
+  * `1` (`Yes`: $\text{BMI} \ge 30$): **974 ราย (46.14%)**
 
----
+### ตัวแปรต้นฉบับ (Original Variables: 17 ตัวแปร)
 
-## 2. วัตถุประสงค์ (Objectives)
-เพื่อสร้างและเปรียบเทียบประสิทธิภาพของแบบจำลองการเรียนรู้ของเครื่องในการทำนายความเสี่ยงการเกิดภาวะโรคอ้วน (Obesity: BMI $\ge$ 30) จากข้อมูลประวัติครอบครัว พฤติกรรมการบริโภคอาหาร และการใช้ชีวิตประจำวัน โดยไม่ต้องอาศัยข้อมูลน้ำหนักและส่วนสูงโดยตรง และมุ่งเน้นการคัดเลือกแบบจำลองที่สามารถตรวจจับกลุ่มผู้ที่มีภาวะโรคอ้วนได้อย่างครอบคลุม (ลดโอกาสคัดกรองกลุ่มเสี่ยงตกหล่น) เพื่อนำไปใช้เป็นเครื่องมือคัดกรองกลุ่มเสี่ยงเบื้องต้นและสนับสนุนการวางแผนปรับเปลี่ยนพฤติกรรมสุขภาพได้อย่างตรงจุด
+| ลำดับ | ชื่อคอลัมน์ | ประเภทข้อมูล | คำอธิบาย | บทบาทในโมเดลสุดท้าย |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `Gender` | Categorical | เพศ (Male / Female) | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 2 | `Age` | Continuous | อายุ (14.00 – 61.00 ปี) | ฟีเจอร์เทรน |
+| 3 | `Height` | Continuous | ส่วนสูง (เมตร) | **ถูกตัดออก** (ป้องกัน Target Leakage) |
+| 4 | `Weight` | Continuous | น้ำหนักตัว (กิโลกรัม) | **ถูกตัดออก** (ป้องกัน Target Leakage) |
+| 5 | `family_history_with_overweight` | Binary | ประวัติครอบครัวน้ำหนักเกิน (yes / no) | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 6 | `FAVC` | Binary | บริโภคอาหารแคลอรีสูงเป็นประจำ (yes / no) | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 7 | `FCVC` | Integer | ความถี่การรับประทานผัก (1 – 3) | ฟีเจอร์เทรน (แปลงเป็น `int`) |
+| 8 | `NCP` | Integer | จำนวนมื้ออาหารหลักต่อวัน (1 – 4) | ฟีเจอร์เทรน (แปลงเป็น `int`) |
+| 9 | `CAEC` | Categorical | การรับประทานอาหารว่างระหว่างมื้อ | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 10 | `SMOKE` | Binary | พฤติกรรมการสูบบุหรี่ (yes / no) | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 11 | `CH2O` | Integer | ปริมาณการดื่มน้ำต่อวัน (1 – 3) | ฟีเจอร์เทรน (แปลงเป็น `int`) |
+| 12 | `SCC` | Binary | การติดตามปริมาณแคลอรีต่อวัน (yes / no) | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 13 | `FAF` | Integer | ความถี่การออกกำลังกายต่อสัปดาห์ (0 – 3) | ฟีเจอร์เทรน (แปลงเป็น `int`) |
+| 14 | `TUE` | Integer | ระยะเวลาใช้อุปกรณ์เทคโนโลยีต่อวัน (0 – 2) | ฟีเจอร์เทรน (แปลงเป็น `int`) |
+| 15 | `CALC` | Categorical | ความถี่การดื่มแอลกอฮอล์ | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 16 | `MTRANS` | Categorical | ยานพาหนะหลักที่ใช้เดินทาง | ฟีเจอร์เทรน (One-Hot Encoding) |
+| 17 | `NObeyesdad` | Categorical | ระดับภาวะน้ำหนักดั้งเดิม (7 ระดับ) | **ถูกตัดออก** ทันทีหลังสร้าง Target |
 
----
+### ตัวแปรที่สร้างเพิ่มเติม (Feature & Target Engineering)
 
-## 3. แหล่งที่มาของข้อมูล (Data Source)
-* **ชุดข้อมูล:** Estimation of Obesity Levels Based on Eating Habits and Physical Condition จาก UCI Machine Learning Repository (Dataset ID: 544) (Palechor & Manotas, 2019)
-* **ขนาดข้อมูล:** 2,111 รายการ 17 คุณลักษณะ (อายุ 14–61 ปี จากเม็กซิโก เปรู และโคลอมเบีย) ตรวจสอบคุณภาพข้อมูลแล้วพบว่า **ไม่มีค่าสูญหาย (Missing Values = 0)**
-
----
-
-## 4. Data Dictionary
-
-### 4.1 ตัวแปรเป้าหมาย (Target Variable)
-| ชื่อตัวแปร | ประเภทข้อมูล | คำอธิบายความหมาย | ค่าและการเข้ารหัส (Encoding) |
-| :--- | :--- | :--- | :--- |
-| `Obesity` | Binary Target | สถานะภาวะโรคอ้วน คำนวณจากเกณฑ์ดัชนีมวลกาย $\text{BMI} = \text{Weight} / \text{Height}^2$ | `0` (No): BMI < 30 (1,137 รายการ / 53.86%)<br>`1` (Yes): BMI $\ge$ 30 (974 รายการ / 46.14%) |
-
-### 4.2 Features (ตัวแปรอิสระ)
-| ลำดับ | ชื่อตัวแปร (Attribute) | ประเภทข้อมูล | คำอธิบายความหมาย | ค่าที่เป็นไปได้ (Values) | สถานะการใช้งานในโมเดล |
-| :---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | `Gender` | Categorical | เพศของกลุ่มตัวอย่าง | Female, Male | ใช้สร้างโมเดล (One-Hot) |
-| 2 | `Age` | Numerical | อายุของกลุ่มตัวอย่าง (ปี) | 14 – 61 ปี | ใช้สร้างโมเดล |
-| 3 | `Height` | Numerical | ส่วนสูง (เมตร) | ค่าตัวเลขทศนิยม (เมตร) | **ตัดออก (ป้องกัน Target Leakage)** |
-| 4 | `Weight` | Numerical | น้ำหนักตัว (กิโลกรัม) | ค่าตัวเลขทศนิยม (กิโลกรัม) | **ตัดออก (ป้องกัน Target Leakage)** |
-| 5 | `family_history_with_overweight` | Categorical | ประวัติคนในครอบครัวมีภาวะน้ำหนักเกิน | yes, no | ใช้สร้างโมเดล (One-Hot) |
-| 6 | `FAVC` | Categorical | การบริโภคอาหารที่มีแคลอรีสูงเป็นประจำ | yes, no | ใช้สร้างโมเดล (One-Hot) |
-| 7 | `FCVC` | Numerical (Ordinal) | ความถี่ในการรับประทานผักในมื้ออาหาร | 1 (ไม่เคย), 2 (บางครั้ง), 3 (ประจำ) | ใช้สร้างโมเดล |
-| 8 | `NCP` | Numerical (Ordinal) | จำนวนมื้ออาหารหลักต่อวัน | 1 – 4 มื้อต่อวัน | ใช้สร้างโมเดล |
-| 9 | `CAEC` | Categorical | การรับประทานอาหารว่างระหว่างมื้อ | no, Sometimes, Frequently, Always | ใช้สร้างโมเดล (One-Hot) |
-| 10 | `SMOKE` | Categorical | พฤติกรรมการสูบบุหรี่ | yes, no | ใช้สร้างโมเดล (One-Hot) |
-| 11 | `CH2O` | Numerical (Ordinal) | ปริมาณการดื่มน้ำต่อวัน | 1 (< 1 ลิตร), 2 (1–2 ลิตร), 3 (> 2 ลิตร) | ใช้สร้างโมเดล |
-| 12 | `SCC` | Categorical | การติดตามควบคุมปริมาณแคลอรีที่บริโภคต่อวัน | yes, no | ใช้สร้างโมเดล (One-Hot) |
-| 13 | `FAF` | Numerical (Ordinal) | ระดับความถี่ในการทำกิจกรรมทางกายต่อสัปดาห์ | 0 (ไม่ออก), 1 (1–2 วัน), 2 (2–4 วัน), 3 (4–5 วัน) | ใช้สร้างโมเดล |
-| 14 | `TUE` | Numerical (Ordinal) | ระยะเวลาการใช้อุปกรณ์เทคโนโลยีต่อวัน | 0 (0–2 ชม.), 1 (3–5 ชม.), 2 (> 5 ชม.) | ใช้สร้างโมเดล |
-| 15 | `CALC` | Categorical | ความถี่ในการดื่มเครื่องดื่มแอลกอฮอล์ | no, Sometimes, Frequently, Always | ใช้สร้างโมเดล (One-Hot) |
-| 16 | `MTRANS` | Categorical | รูปแบบการเดินทางหลักในชีวิตประจำวัน | Automobile, Motorbike, Bike, Public_Transportation, Walking | ใช้สร้างโมเดล (One-Hot) |
-| 17 | `NObeyesdad` | Categorical | ป้ายกำกับระดับน้ำหนัก 7 ระดับดั้งเดิม | Insufficient_Weight ถึง Obesity_Type_III | **ตัดออก (ใช้ `Obesity` แทน)** |
+| ลำดับ | ชื่อคอลัมน์ | ประเภทข้อมูล | คำอธิบาย | บทบาทในการทดลอง |
+| :---: | :--- | :--- | :--- | :--- |
+| 18 | `BMI` | Continuous | คำนวณจาก $\text{Weight} / \text{Height}^2$ | ใช้สร้างคลาสเป้าหมายเท่านั้น (**ถูกตัดออกจากฟีเจอร์**) |
+| 19 | `Obesity` | Binary (`0`/`1`) | `0` = Non-Obese (53.86%), `1` = Obese (46.14%) | **ตัวแปรเป้าหมายหลัก (Target)** |
+| 20 | Categorical Dummies | Binary (`0`/`1`) | สร้างจาก `pd.get_dummies(drop_first=True)` | ฟีเจอร์นำเข้าสำหรับโมเดลเชิงเส้นและต้นไม้ตัดสินใจ |
 
 ---
 
-## 5. การวิเคราะห์ข้อมูลเชิงสำรวจ (EDA)
-<img width="784" height="584" alt="image" src="https://github.com/user-attachments/assets/5d459a04-ca56-462a-8b9d-955b984b1308" />
+## 3. ขั้นตอนการดำเนินงาน (Methodology & Workflow)
 
-* **การกระจายตัวของตัวแปรเป้าหมาย (Target Distribution):**
-  * คลาส `No` (53.86%) และ `Yes` (46.14%) มีความสมดุลใกล้เคียงกัน แต่ยังคงเลือกใช้ **Stratified Split** เพื่อรักษาสัดส่วนคลาส และติดตามค่า **Recall / F1-Score** ควบคู่กับ Accuracy เพื่อลดการคัดกรองกลุ่มเสี่ยงตกหล่น (False Negative)
- 
-<img width="1384" height="919" alt="image" src="https://github.com/user-attachments/assets/f4dea86f-8d0e-4206-9f0a-0d3bf5c5a7f0" />
-
-* **สัดส่วนภาวะโรคอ้วนแยกตามปัจจัยพฤติกรรม (100% Stacked Bar Chart):**
-  * ปัจจัยด้านประวัติครอบครัว (`family_history_with_overweight`), การทานอาหารแคลอรีสูง (`FAVC`), อาหารว่าง (`CAEC`) และการเดินทาง (`MTRANS`) แสดงความแตกต่างของอัตราการเกิดโรคอ้วนอย่างชัดเจน ยืนยันว่าตัวแปรพฤติกรรมมีพลังในการจำแนกคลาสสูงและควรแปลงด้วย One-Hot Encoding
+1. **L0 — Data Loading, Exploration & Cleaning:** โหลดข้อมูลจาก `ucimlrepo` (ID: 544), ตรวจสอบค่าสูญหาย, สร้าง Target `Obesity`, แปลงชนิดข้อมูล (`category`, `int`) และวิเคราะห์การกระจายตัวด้วย Countplot และ 100% Stacked Bar Chart
+2. **L9 (L9.1–L9.2) — Logistic Regression & L2 Regularization:** สร้างโมเดล Unregularized `LogisticRegression(penalty=None)` เทียบกับ Baseline Accuracy (`53.86%`), วิเคราะห์ Recall / False Negative Rate และทดลองปรับค่า `C` (`0.01`, `0.1`, `1.0`, `10.0`, `100.0`)
+3. **L10 — Decision Tree Exploration:** เข้ารหัสข้อมูลด้วย One-Hot Encoding, ตรวจสอบกฎการตัดสินใจผ่าน `export_text` และศึกษาแนวโน้ม Accuracy ตามค่า `max_depth` (`1–20`) และ `min_samples_leaf` (`1–21`)
+4. **L11.1 — Data Splitting & Multi-Seed Stability:** แบ่งข้อมูล Train/Test (70/30) กรณีลบเฉพาะ `BMI` เพื่อเปรียบเทียบ Ridge, Lasso (L1) และ Decision Tree พร้อมทดสอบความเสถียรของ Hyperparameters ข้าม 5 Random Seeds (`42`, `100`, `2023`, `777`, `999`)
+5. **L11.2 — Data Leakage Analysis & Audit:** ทดสอบ Scaling Leakage (`StandardScaler`) และ Feature Selection Leakage (`SelectKBest`) ระหว่างวิธี Contaminated กับ Safe `Pipeline` บน Stratified 70/15/15 จากนั้นตรวจสอบและลบ Target Leakage (`Weight`, `Height`, `BMI`) แล้วประเมินซ้ำ
+6. **L12 — Hold-out Split, Cross-Validation & GridSearchCV:** ประเมินโมเดลบนข้อมูลสะอาด (ไม่มี `Weight`, `Height`) ด้วย 2-Way Split (70/30), 3-Way Split (70/15/15), `StratifiedKFold` (`K=5`, `K=10`) และปรับจูน Hyperparameters ด้วย `GridSearchCV` (80/20 Split, 5-Fold Stratified CV, `scoring='f1'`)
 
 ---
 
-## 6. Data Preprocessing
-* **การทำความสะอาดและแปลงชนิดข้อมูล:** ลบคอลัมน์ `NObeyesdad`, คำนวณค่า `BMI` เพื่อสร้างคลาสเป้าหมาย `Obesity` (`Yes`/`No`), ตรวจสอบชนิดข้อมูลและค่าสูญหาย (`Missing = 0`)
-* **การเข้ารหัส (Encoding):** แปลง Categorical Features ทั้ง 8 ตัวแปรด้วย `pd.get_dummies(..., drop_first=True)` และแปลง Target เป็น `0`/`1`
-* **การจัดการ Data Leakage:**
-  * **Target Leakage:** ทดสอบเปรียบเทียบผลพบว่าหากคง `Weight` และ `Height` ไว้ โมเดลจะได้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** เนื่องจากตัวแปรเป้าหมายถูกนิยามจากสูตร BMI โดยตรง จึงตัดตัวแปรทั้งสองออกในขั้นตอน L11.2–L12 เพื่อวัดความสามารถจริงจากการทำนายด้วยพฤติกรรม
-  * **Preprocessing Leakage:** แบ่ง Train/Test แบบ Stratified ก่อน และนำ `StandardScaler` ใส่ใน Safe `Pipeline` เพื่อให้ Linear Models คำนวณค่าสถิติจากเฉพาะชุด Train เท่านั้น
+## 4. สรุปผลการทดลอง (Key Experimental Results)
 
----
+### 4.1 ผลกระทบของการจัดการ Target Leakage (L11.1 vs L11.2)
+* **ก่อนตัด `Weight` และ `Height` (L11.1):** โมเดลให้ Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%** เนื่องจากเกิดภาวะ **Target Leakage** เพราะค่าเป้าหมายคำนวณจาก `Weight` และ `Height` โดยตรง
+* **หลังตัด `Weight` และ `Height` ออก (L11.2):** บนชุดข้อมูล Stratified 70/15/15 โมเดล Decision Tree (`max_depth=14`, `min_samples_leaf=10`) ให้ค่า **Test Accuracy = 84.54%** (Gap ระหว่าง Train–Test = **6.25%**) สะท้อนความสามารถจริงในการทำนายจากปัจจัยด้านพฤติกรรม
 
-## 7. การพัฒนาโมเดล (Model Development)
+### 4.2 ผลการประเมินด้วย Stratified K-Fold Cross-Validation (`K=5` vs `K=10`) — L12 (3)
+*(พารามิเตอร์ตั้งต้น: Logistic Regression `C=1.0` ใน Safe `Pipeline` vs Decision Tree `max_depth=5`, `min_samples_leaf=5`)*
 
-### 7.1 โมเดลที่ใช้ในการศึกษา
-* **Linear Models:** Logistic Regression (Unregularized, L2 Ridge และ L1 Lasso) และ Ridge Classifier เพื่อวัดความสามารถในการจำแนกเชิงเส้นและตีความค่าน้ำหนักตัวแปร
-* **Non-linear Benchmark:** Decision Tree Classifier เพื่อเปรียบเทียบความสัมพันธ์แบบเงื่อนไขไม่เป็นเส้นตรง
-
-### 7.2 การประเมินประสิทธิภาพของโมเดล
-ทดลองวิเคราะห์พฤติกรรมโมเดลผ่านการทดสอบบนข้อมูลทั้งหมด (L9–L10), Hold-out Split แบบ 2-Way (70/30) และ 3-Way Stratified Split (70/15/15) ควบคู่กับการตรวจสอบความเสถียรของ Hyperparameters ข้ามหลาย Random Seeds และยืนยันผลลัพธ์หลักด้วย **Stratified K-Fold Cross-Validation (`K=5`, `K=10`)** โดยวัดผลด้วย Accuracy, Precision, Recall, F1-Score และ Runtime
-
----
-
-## 8. ผลการทดลอง (Results)
-
-### 8.1 ผลการประเมินหลักด้วย Stratified K-Fold Cross-Validation (หลังตัด Target Leakage)
 | Model | K-Folds | Accuracy (Mean ± SD) | Precision (Mean ± SD) | Recall (Mean ± SD) | F1-Score (Mean ± SD) | Runtime |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Logistic Regression (Safe Pipeline)** | K = 5 | 78.87% ± 1.71% | 75.59% ± 2.84% | **80.36% ± 2.74%** | **77.84% ± 1.65%** | 0.0882s |
-| **Decision Tree (`max_depth=5, min_samples_leaf=5`)** | K = 5 | **79.68% ± 2.18%** | **81.94% ± 3.31%** | 72.18% ± 4.91% | 76.62% ± 2.86% | **0.0448s** |
-| **Logistic Regression (Safe Pipeline)** | K = 10 | 78.68% ± 2.84% | 75.43% ± 3.80% | **80.17% ± 4.21%** | **77.63% ± 2.80%** | 0.1460s |
-| **Decision Tree (`max_depth=5, min_samples_leaf=5`)** | K = 10 | **79.73% ± 3.16%** | **81.89% ± 4.65%** | 72.37% ± 5.29% | 76.70% ± 3.80% | **0.0725s** |
+| **Logistic Regression** | K = 5 | 78.87% ± 1.71% | 75.59% ± 2.84% | **80.36% ± 2.74%** | **77.84% ± 1.65%** | 0.0882s |
+| **Decision Tree** | K = 5 | **79.68% ± 2.18%** | **81.94% ± 3.31%** | 72.18% ± 4.91% | 76.62% ± 2.86% | **0.0448s** |
+| **Logistic Regression** | K = 10 | 78.68% ± 2.84% | 75.43% ± 3.80% | **80.17% ± 4.21%** | **77.63% ± 2.80%** | 0.1460s |
+| **Decision Tree** | K = 10 | **79.73% ± 3.16%** | **81.89% ± 4.65%** | 72.37% ± 5.29% | 76.70% ± 3.80% | **0.0725s** |
 
-### 8.2 ผลกระทบของการจัดการ Target Leakage (L11.1 – L11.2)
-* **ก่อนตัด Target Leakage (L11.1):** โมเดลยังมีตัวแปร `Weight` และ `Height` ค้างอยู่ ทำให้ค่า Test Accuracy สูงผิดปกติถึง **96.69% – 99.05%**
-* **หลังตัด Target Leakage (L11.2):** เมื่อลบ `Weight`, `Height` และ `BMI` ออกทั้งหมด โมเดล Decision Tree (`max_depth=14, min_samples_leaf=10`) บน Test Set (15%) ได้ **Test Accuracy 84.54%** (Gap Train-Test 6.25%) สะท้อนความสามารถจริงจากการทำนายด้วยพฤติกรรมล้วน ๆ ก่อนนำมาเปรียบเทียบอย่างเป็นระบบในขั้นตอน Stratified K-Fold CV (L12)
+### 4.3 ผลการปรับจูน Hyperparameters ด้วย GridSearchCV (80/20 Split, 5-Fold Stratified CV, `scoring='f1'`) — L12 (4)
 
----
-
-## 9. สรุปผลการวิเคราะห์ (Findings)
-* **ความสำคัญของการป้องกัน Data Leakage:** การตัดข้อมูลน้ำหนัก ส่วนสูง และค่า BMI ออก ทำให้แบบจำลองไม่ได้คะแนนลวงตา (~99%) แต่สะท้อนความสามารถในการทำนายความเสี่ยงจากพฤติกรรมและประวัติครอบครัวได้จริง
-* **โมเดลหลักที่เหมาะสมกับการคัดกรอง (จากผล Cross-Validation):** **Logistic Regression (ผ่าน Safe Pipeline)** เหมาะสมที่สุดสำหรับงานคัดกรองสุขภาพเบื้องต้น เนื่องจากตรวจจับกลุ่มเสี่ยงได้ครอบคลุมกว่า (**Recall 80.17% ± 4.21%** ที่ K=10 เทียบกับ Decision Tree ที่ได้ **72.37% ± 5.29%**) ช่วยลดโอกาสคัดกรองกลุ่มเสี่ยงตกหล่น (False Negative) และมีความเสถียรสูงข้ามชุดข้อมูล (SD ต่ำกว่าในทุกเกณฑ์)
-* **ปัจจัยสำคัญที่บ่งชี้ภาวะโรคอ้วน:** ประวัติคนในครอบครัวน้ำหนักเกิน, การทานอาหารแคลอรีสูงเป็นประจำ (`FAVC`), ช่วงวัยที่เพิ่มขึ้น และระดับการออกกำลังกายที่ต่ำ (`FAF <= 2`) เป็นตัวแปรหลักในการจำแนกความเสี่ยง
+| Model | Best Parameters | Test Accuracy | Test Recall | Test F1-Score |
+| :--- | :--- | :---: | :---: | :---: |
+| **Logistic Regression (Tuned — Safe Pipeline)** | `{'lr__C': 0.01, 'lr__penalty': 'l2'}` | 77.07% | **91.79%** | 78.68% |
+| **Decision Tree (Tuned)** | `{'max_depth': 12, 'min_samples_leaf': 1}` | **84.63%** | 83.08% | **83.29%** |
 
 ---
 
-## 10. ข้อเสนอแนะ (Recommendations)
-* **ด้านการคัดกรองกลุ่มเสี่ยงเบื้องต้น (สำหรับหน่วยงานสาธารณสุขและองค์กร):** ควรนำแบบจำลองไปพัฒนาเป็นแบบประเมินคัดกรองความเสี่ยงโรคอ้วนออนไลน์เบื้องต้นโดยไม่ต้องชั่งน้ำหนักหรือวัดส่วนสูง โดยเน้นใช้คำถามเรื่องประวัติคนในครอบครัวน้ำหนักเกินและการทานอาหารแคลอรีสูงเป็นเกณฑ์คัดกรองด่านแรก โดยเฉพาะในกลุ่มวัยผู้ใหญ่ตอนต้น (20–29 ปีขึ้นไป)
-* **ด้านการปรับเปลี่ยนพฤติกรรมและสภาพแวดล้อม (สำหรับสถานศึกษาและบุคคลทั่วไป):** ควรรณรงค์ลดการบริโภคอาหารที่มีแคลอรีสูงเป็นประจำ ควบคู่กับการส่งเสริมให้ออกกำลังกายสม่ำเสมอระดับ `FAF > 2` (4–5 วันต่อสัปดาห์) เพื่อลดความเสี่ยงในการเกิดภาวะโรคอ้วนและโรคไม่ติดต่อเรื้อรัง (NCDs)
-* **ด้านการพัฒนาโมเดลต่อยอด (Next Steps):** ย้ายการทำ One-Hot Encoding เข้าไปใน `ColumnTransformer` ภายใน `Pipeline` เพื่อปิด Preprocessing Leakage ให้สมบูรณ์, ทำ Nested CV / `GridSearchCV` จูน Hyperparameters ภายในแต่ละ Fold, ปรับ Decision Threshold เพื่อเพิ่ม Recall และทดสอบโมเดลกลุ่ม Ensemble (เช่น Random Forest หรือ Gradient Boosting)
+## 5. ข้อสรุปและการเลือกโมเดล (Final Conclusion & Key Takeaways)
+
+### ข้อสรุปในการเลือกโมเดล
+* **งานคัดกรองกลุ่มเสี่ยงด่านแรก (Health Screening):** เลือก **Logistic Regression (Safe Pipeline)** เป็นโมเดลหลัก เนื่องจากให้ **Recall สูงกว่าทั้งก่อนจูน** (`80.17% ± 4.21%` ที่ `K=10` พร้อม SD ต่ำกว่าทุกเกณฑ์) **และหลังจูนด้วย GridSearchCV** (Test Recall พุ่งสูงถึง **91.79%**) ช่วยลดโอกาสคัดกรองผู้มีภาวะโรคอ้วนตกหล่น (**False Negative**) ได้ดีที่สุด
+* **งานที่ต้องการความสมดุลและการตีความกฎ:** เลือก **Decision Tree (Tuned)** เป็นโมเดลทางเลือก เนื่องจากหลังจูนด้วย `GridSearchCV` สามารถทำ **Test F1-Score ได้สูงกว่าที่ 83.29%** (Test Accuracy **84.63%**) และสามารถตีความเงื่อนไขการตัดสินใจได้ง่าย
+
+### Key Takeaways
+1. **Most Surprising Result:** การตัดตัวแปร Target Leakage (`Weight`, `Height`, `BMI`) ทำให้ Test Accuracy ลดจากเกือบ `100%` ลงมาสู่ระดับที่ใช้งานได้จริง (`84.54%`) และหลังทำ `GridSearchCV` พบ Trade-off ชัดเจนระหว่าง **Logistic Regression (Tuned)** ที่เด่นด้าน **Test Recall (91.79%)** กับ **Decision Tree (Tuned)** ที่เด่นด้าน **Test F1-Score (83.29%)**
+2. **One Thing Now Done Differently:** เปลี่ยนจากการดูเพียง Accuracy รวม มาพิจารณา **Recall** คู่กับ **F1-Score** และ **Baseline**, ตรวจสอบ `ConvergenceWarning`, วาง Safe `Pipeline` (`StandardScaler` + `max_iter=1000`), ตัด Target Leakage ตั้งแต่ต้น และใช้ `GridSearchCV` ภายใน Stratified K-Fold CV
+3. **Trust in Final Test Score:** ผลช่วง `L11.1` เชื่อถือได้ต่ำเนื่องจากยังมี `Weight` และ `Height` ส่วนผลช่วง `L11.2–L12` เชื่อถือได้ในระดับสูง เพราะตัด Target Leakage ออกและใช้ Safe `Pipeline` แล้ว (ข้อควรระวังที่เหลือคือการทำ `pd.get_dummies` ก่อนแบ่ง Train/Test)
+4. **Next Steps With More Time:** ย้าย One-Hot Encoding เข้าไปใน `ColumnTransformer` ภายใน `Pipeline`, ยกระดับไปใช้ **Nested Cross-Validation**, ปรับ **Decision Threshold** ให้เหมาะกับนโยบายคัดกรอง และทดลองโมเดลกลุ่ม Ensemble (เช่น Random Forest หรือ Gradient Boosting)
 
 ---
 
-## 11. เครื่องมือที่ใช้ (Tools & Libraries)
-* **Environment & Data Source:** Python, Google Colab, `ucimlrepo`
-* **Data Manipulation & Visualization:** Pandas, NumPy, Matplotlib, Seaborn
-* **Data Preprocessing & Pipeline:** `pd.get_dummies`, `StandardScaler`, `SelectKBest`, `Pipeline`
-* **Model Validation:** `train_test_split`, `StratifiedKFold`, `cross_validate`
-* **Machine Learning Models:** `LogisticRegression` (Unregularized, L1 Lasso, L2 Ridge), `RidgeClassifier`, `DecisionTreeClassifier`
-* **Evaluation Metrics:** `accuracy_score`, `precision_score`, `recall_score`, `f1_score`, `classification_report`, `confusion_matrix`
+## 6. การแบ่งหน้าที่และความรับผิดชอบภายในกลุ่ม (Team Roles & Contributions)
+
+| ขั้นตอน / หัวข้อ | รายละเอียดงานหลัก | ผู้รับผิดชอบ |
+| :--- | :--- | :---: |
+| **L0: Data Loading, Exploration & Cleaning** | โหลดข้อมูล UCI ID 544, ตรวจสอบ Missing, สร้าง Target `Obesity`, แปลงชนิดข้อมูล และสร้างกราฟ EDA | ศิรวิชญ์ |
+| **L9 (L9.1–L9.2): Logistic Regression & L2** | เทรน Unregularized Logistic Regression, วัด Baseline/Recall/FN และจูน L2 Regularization (`C = 0.01–100.0`) | ศิรวิชญ์ |
+| **L10: Decision Tree Exploration** | One-Hot Encoding, ตรวจสอบกฎต้นไม้ด้วย `export_text` และพล็อตแนวโน้ม `max_depth` / `min_samples_leaf` | ศิรวิชญ์ |
+| **L11.1: Data Splitting & Multi-Seed Stability** | แบ่ง Train/Test (70/30), เทียบ Ridge / Lasso / Decision Tree และทดสอบเสถียรภาพข้าม 5 Random Seeds | ศิรวิชญ์ |
+| **L11.2: Data Leakage Analysis & Audit** | แบ่ง Stratified 70/15/15, ทดสอบ Scaling & Feature Selection Leakage, ตัด `Weight`/`Height` และเทียบ Confusion Matrix | บุญทิวา |
+| **L12: Cross-Validation & GridSearchCV** | เทียบ 2-Way/3-Way Split, `StratifiedKFold` (`K=5`, `K=10`) พร้อม Mean ± SD/Runtime และปรับจูนด้วย `GridSearchCV` | บุญทิวา |
+| **Summary & Documentation** | สรุป Final Conclusion, Key Takeaways และตรวจสอบความสมบูรณ์ของรายงาน | ร่วมกัน (บุญทิวา, ศิรวิชญ์) |
+
+* **ศิรวิชญ์ เพชรลาย (`69199160423`) — สัดส่วน 50%:** รับผิดชอบ `L0`, `L9 (L9.1–L9.2)`, `L10`, `L11.1` และร่วมจัดทำส่วนสรุปผล
+* **บุญทิวา ฐิติอริยกุล (`69199160408`) — สัดส่วน 50%:** รับผิดชอบ `L11.2`, `L12` (รวม `GridSearchCV`) และร่วมจัดทำส่วนสรุปผล
+
+---
+
+## 7. วิธีรันโค้ด (How to Run)
+
+สามารถเปิดรันได้ทันทีผ่านปุ่ม **Open In Colab** ด้านบน หรือรันในเครื่องด้วย Python 3 โดยติดตั้งไลบรารีที่จำเป็นดังนี้:
+
+```bash
+pip install ucimlrepo pandas numpy scikit-learn matplotlib seaborn
+```
